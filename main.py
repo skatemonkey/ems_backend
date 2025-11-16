@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from api.database import Base, engine
 from api.routes.staff_routes import router as staff_router
@@ -14,6 +15,19 @@ Base.metadata.create_all(bind=engine)
 app.include_router(staff_router)
 app.include_router(shift_router)
 app.include_router(shift_type_router)
+
+origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,       # or ["*"] during dev
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @app.get("/")

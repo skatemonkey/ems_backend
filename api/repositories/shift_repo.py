@@ -42,3 +42,11 @@ class ShiftRepository:
         self.db.delete(shift)
         self.db.commit()
         return True
+
+    def get_between_dates(self, start_date, end_date):
+        return (
+            self.db.query(Shift)
+            .filter(Shift.date >= start_date)
+            .filter(Shift.date <= end_date)
+            .all()
+        )

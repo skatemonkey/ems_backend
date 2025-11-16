@@ -7,6 +7,10 @@ from api.database import get_db
 from api.schemas.shift import ShiftCreate, ShiftUpdate, ShiftRead
 from api.services.shift_service import ShiftService
 
+from fastapi import Query
+from datetime import date
+from typing import Optional
+
 router = APIRouter(prefix="/shifts", tags=["Shifts"])
 
 
@@ -17,6 +21,19 @@ def get_service(db: Session = Depends(get_db)) -> ShiftService:
 @router.get("/", response_model=List[ShiftRead])
 def list_shifts(service: ShiftService = Depends(get_service)):
     return service.list_shifts()
+
+@router.get("/week", response_model=List[ShiftRead])
+def get_weekly_shifts(
+        start_date: date = Query(..., description="Week start date, YYYY-MM-DD"),
+        end_date: Optional[date] = Query(None, description="Optional end date"),
+        service: ShiftService = Depends(get_service),
+):
+    """
+    Return all shifts between start_date and end_date (default = start_date + 6 days).
+    """
+    shifts = service.get_weekly_shifts(start_date, end_date)
+
+    return shifts
 
 
 @router.get("/{shift_id}", response_model=ShiftRead)
